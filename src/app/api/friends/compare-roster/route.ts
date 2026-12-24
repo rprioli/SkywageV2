@@ -10,6 +10,7 @@ import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/lib/supabase';
 import type { FlightDuty } from '@/types/salary-calculator';
 import { rowToFlightDuty } from '@/lib/database/flights';
+import { supabasePublishableKey } from '@/lib/supabase-keys';
 import { createServiceClient } from '@/lib/supabase-service';
 import { MIN_SUPPORTED_YEAR } from '@/lib/constants/dates';
 import { parsePreferences } from '@/lib/user-preferences';
@@ -30,16 +31,15 @@ export async function GET(request: NextRequest) {
     }
 
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-    if (!supabaseUrl || !supabaseAnonKey) {
+    if (!supabaseUrl || !supabasePublishableKey) {
       return NextResponse.json(
         { error: 'Server configuration error' },
         { status: 500 }
       );
     }
 
-    const supabase = createSupabaseClient<Database>(supabaseUrl, supabaseAnonKey);
+    const supabase = createSupabaseClient<Database>(supabaseUrl, supabasePublishableKey);
 
     // Authenticate user using the access token
     const {
