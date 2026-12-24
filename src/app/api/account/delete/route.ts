@@ -2,12 +2,12 @@
  * API Route: Delete Account
  * POST /api/account/delete
  * Deletes user account including all data and storage objects
- * Requires service role for admin operations
+ * Requires the secret key for admin operations
  */
 
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient as createServerClient } from '@/lib/supabase-server';
-import { createClient } from '@supabase/supabase-js';
+import { createServiceClient } from '@/lib/supabase-service';
 
 export async function POST(request: NextRequest) {
   try {
@@ -24,26 +24,8 @@ export async function POST(request: NextRequest) {
 
     const userId = user.id;
 
-    // Create service role client for admin operations
-    const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-    
-    if (!serviceRoleKey) {
-      return NextResponse.json(
-        { error: 'Service role key not configured' },
-        { status: 500 }
-      );
-    }
-
-    const supabaseAdmin = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      serviceRoleKey,
-      {
-        auth: {
-          autoRefreshToken: false,
-          persistSession: false
-        }
-      }
-    );
+    // Create service client for admin operations (throws if the key is missing)
+    const supabaseAdmin = createServiceClient();
 
     // 1. Delete all avatar storage objects for this user
     try {

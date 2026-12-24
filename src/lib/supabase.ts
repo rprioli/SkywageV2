@@ -1,9 +1,9 @@
 import { createBrowserClient } from '@supabase/ssr';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { supabasePublishableKey } from './supabase-keys';
 
-// These environment variables are set in .env.local
+// Set in .env.local
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL as string;
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY as string;
 
 /**
  * Supabase client
@@ -22,7 +22,7 @@ let browserSupabase: SupabaseClient | null = null;
 const createSupabaseClient = (): SupabaseClient => {
   if (typeof window === 'undefined') {
     // Server-side fallback: don't persist sessions (no localStorage/cookies here).
-    return createClient(supabaseUrl, supabaseAnonKey, {
+    return createClient(supabaseUrl, supabasePublishableKey, {
       auth: {
         persistSession: false,
         autoRefreshToken: false,
@@ -43,7 +43,7 @@ const createSupabaseClient = (): SupabaseClient => {
 
   if (browserSupabase) return browserSupabase;
 
-  browserSupabase = createBrowserClient(supabaseUrl, supabaseAnonKey, {
+  browserSupabase = createBrowserClient(supabaseUrl, supabasePublishableKey, {
     auth: {
       flowType: 'pkce',
       autoRefreshToken: true,
